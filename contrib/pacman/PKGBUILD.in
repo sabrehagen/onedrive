@@ -1,0 +1,32 @@
+pkgname=onedrive
+pkgver=@PACKAGE_VERSION@
+pkgrel=1 # Patch-level (increment this when a patch is applied)
+pkgdesc="OneDrive Client for Linux"
+license=("GPL3")
+url="https://github.com/abraunegg/onedrive/"
+arch=("i686" "x86_64")
+
+depends=("curl" "gcc-libs" "glibc" "sqlite")
+makedepends=("dmd" "git" "tar" "make")
+
+source=("https://github.com/abraunegg/onedrive/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP') # Use SKIP or actual checksum
+
+prepare() {
+    cd "$srcdir"
+    tar -xzf "$pkgname-$pkgver.tar.gz" --one-top-level="$pkgname-$pkgver" --strip-components 1
+}
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    git init
+    git add .
+    git commit --allow-empty-message -m ""
+    git tag "v$pkgver"
+    make PREFIX=/usr onedrive
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    make PREFIX=/usr DESTDIR="$pkgdir" install
+}
